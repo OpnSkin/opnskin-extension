@@ -1,0 +1,598 @@
+{
+  "extensionName": {
+    "message": "OpnSkin : prix des skins CS2, Rust, Dota, TF2"
+  },
+  "extensionDescription": {
+    "message": "Valeur d'inventaire Steam, prix des skins, float et 3D CS2. Vendez vos skins sur plusieurs marketplaces et suivez vos trades"
+  },
+  "offerFound": {
+    "message": "Offre trouvée (#$ID$), redirection pour accepter...",
+    "placeholders": {
+      "id": {
+        "content": "$1"
+      }
+    }
+  },
+  "offerNotFound": {
+    "message": "Offre pour \"$NAME$\" pas encore visible, ou accepte-la puis reviens ici.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tradeAccepted": {
+    "message": "Trade accepté détecté. Confirmation OPNSKIN..."
+  },
+  "receiptConfirmed": {
+    "message": "OPNSKIN : Réception confirmée !"
+  },
+  "tradeCancelled": {
+    "message": "Trade annulé sur Steam."
+  },
+  "error": {
+    "message": "OPNSKIN : $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchingItem": {
+    "message": "Recherche de \"$NAME$\"...",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingInventory": {
+    "message": "Chargement de ton inventaire Steam…"
+  },
+  "itemAdded": {
+    "message": "\"$NAME$\" ajouté. Clique « Make Offer » puis confirme sur Steam Guard.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemNotFound": {
+    "message": "\"$NAME$\" introuvable. Sélectionne-le manuellement.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tradeCreatedMobile": {
+    "message": "Trade #$ID$ créé. Redirection vers « Offres envoyées », confirme sur Steam Guard.",
+    "placeholders": {
+      "id": {
+        "content": "$1"
+      }
+    }
+  },
+  "tradeSentConfirmed": {
+    "message": "Trade #$ID$ envoyé et confirmé !",
+    "placeholders": {
+      "id": {
+        "content": "$1"
+      }
+    }
+  },
+  "tradeSent": {
+    "message": "Trade #$ID$ envoyé ! Confirmation OPNSKIN...",
+    "placeholders": {
+      "id": {
+        "content": "$1"
+      }
+    }
+  },
+  "tradeConfirmedWaiting": {
+    "message": "Trade confirmé sur OPNSKIN. En attente de l'acheteur."
+  },
+  "acceptingTrade": {
+    "message": "OPNSKIN : Acceptation de $LABEL$ en cours...",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      }
+    }
+  },
+  "acceptButtonNotFound": {
+    "message": "OPNSKIN : Bouton « Accept » introuvable. Accepte manuellement."
+  },
+  "tradeAcceptedConfirmed": {
+    "message": "OPNSKIN : Trade accepté et confirmé !"
+  },
+  "tradeAcceptedApiError": {
+    "message": "Trade accepté sur Steam mais erreur API OPNSKIN"
+  },
+  "waitingSteamGuardConfirm": {
+    "message": "Confirme l'offre sur Steam Guard. L'extension détectera quand c'est fait."
+  },
+  "offerSent": {
+    "message": "Offre envoyée ! Confirmation OPNSKIN..."
+  },
+  "offerCancelled": {
+    "message": "OPNSKIN : L'offre a été annulée."
+  },
+  "offerTimeout": {
+    "message": "OPNSKIN : Délai dépassé. Confirme sur Steam Guard puis rafraîchis la page."
+  },
+  "tradeSentSuccess": {
+    "message": "OPNSKIN : Trade \"$NAME$\" envoyé ! Confirmation en cours...",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "noSentOfferForItem": {
+    "message": "OPNSKIN : Aucune offre envoyée trouvée pour \"$NAME$\". Envoie le trade d'abord.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmationError": {
+    "message": "OPNSKIN : Erreur, $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Non connecté à OpnSkin"
+  },
+  "popupLoginFirst": {
+    "message": "Connecte-toi sur opnskin.com d'abord"
+  },
+  "popupConnected": {
+    "message": "Connecté à OpnSkin"
+  },
+  "popupNoActions": {
+    "message": "Aucune action en attente"
+  },
+  "popupToSend": {
+    "message": "$COUNT$ à envoyer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupToAccept": {
+    "message": "$COUNT$ à accepter",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupError": {
+    "message": "Erreur de connexion"
+  },
+  "popupTryAgain": {
+    "message": "Réessaie plus tard"
+  },
+  "cpItemsPriced": {
+    "message": "$A$ objets sur $B$ estimés",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cpItemsLoaded": {
+    "message": "$A$ objets sur $B$ chargés",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cpSellOnOpnskin": {
+    "message": "Vendre sur OpnSkin"
+  },
+  "cpNoPrice": {
+    "message": "pas encore de prix"
+  },
+  "cpSteam": {
+    "message": "Steam"
+  },
+  "cpCash": {
+    "message": "cash"
+  },
+  "cpSold7d": {
+    "message": "$A$ vendus / 7 j",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpOnOpnskinFrom": {
+    "message": "Sur OpnSkin dès $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpFindOnOpnskin": {
+    "message": "Voir sur OpnSkin"
+  },
+  "cpVsSteamListing": {
+    "message": "$A$ vs cette annonce",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpNoItems": {
+    "message": "aucun objet"
+  },
+  "cpPricedOf": {
+    "message": "($A$ sur $B$ estimés)",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cpYouGive": {
+    "message": "vous donnez"
+  },
+  "cpYouGet": {
+    "message": "vous recevez"
+  },
+  "cpUnbalanced": {
+    "message": "Vous donnez $A$ de plus que vous ne recevez. Pas d'escrow hors OpnSkin.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupTodo": {
+    "message": "À faire"
+  },
+  "popupNothingTodo": {
+    "message": "Rien à faire"
+  },
+  "popupSend": {
+    "message": "Envoyer le trade"
+  },
+  "popupAccept": {
+    "message": "Accepter le trade"
+  },
+  "popupOpen": {
+    "message": "Ouvrir"
+  },
+  "popupEscrow": {
+    "message": "En escrow"
+  },
+  "popupReleaseIn": {
+    "message": "libération dans $A$ j",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupReleaseToday": {
+    "message": "libération aujourd'hui"
+  },
+  "popupSold": {
+    "message": "vendu"
+  },
+  "popupBought": {
+    "message": "acheté"
+  },
+  "popupInventory": {
+    "message": "Inventaire"
+  },
+  "popupInventoryHint": {
+    "message": "Ouvrez votre inventaire Steam pour l'estimer"
+  },
+  "popupSettings": {
+    "message": "Réglages"
+  },
+  "popupSurfaceInventory": {
+    "message": "Prix dans l'inventaire Steam"
+  },
+  "popupSurfaceMarket": {
+    "message": "Prix sur le Market Steam"
+  },
+  "popupSurfaceTrade": {
+    "message": "Valeur des offres de trade"
+  },
+  "popupSurfaceOffers": {
+    "message": "Valeurs dans la liste d'offres"
+  },
+  "popupPriceSource": {
+    "message": "Prix de référence"
+  },
+  "popupPriceCash": {
+    "message": "Cash (marchés tiers)"
+  },
+  "popupPriceSteam": {
+    "message": "Market Steam"
+  },
+  "popupShowSecondary": {
+    "message": "Afficher aussi l'autre prix"
+  },
+  "popupBadgePosition": {
+    "message": "Position du badge"
+  },
+  "popupBadgeAuto": {
+    "message": "Automatique"
+  },
+  "popupBadgeBL": {
+    "message": "Bas gauche"
+  },
+  "popupBadgeTR": {
+    "message": "Haut droite"
+  },
+  "popupSameAccount": {
+    "message": "même compte"
+  },
+  "popupAccountMismatch": {
+    "message": "compte Steam différent"
+  },
+  "popupSteamUnknown": {
+    "message": "Steam pas encore vérifié"
+  },
+  "popupLogin": {
+    "message": "Se connecter"
+  },
+  "popupMarketplace": {
+    "message": "Marketplace"
+  },
+  "popupTrades": {
+    "message": "Trades"
+  },
+  "popupFrom": {
+    "message": "de $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupTo": {
+    "message": "à $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupLoadedAgo": {
+    "message": "il y a $A$ min",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cp24h": {
+    "message": "24 h"
+  },
+  "popupShowTrend": {
+    "message": "Afficher la variation 24 h"
+  },
+  "popupCurrency": {
+    "message": "Devise"
+  },
+  "popupEnabled": {
+    "message": "Activer sur les pages Steam"
+  },
+  "popupShowChart": {
+    "message": "Afficher le graphe 30 jours"
+  },
+  "cpChart30d": {
+    "message": "plus bas du jour, 30 jours"
+  },
+  "cpFloat": {
+    "message": "Float"
+  },
+  "cpPaintSeed": {
+    "message": "Paint seed"
+  },
+  "cpNet": {
+    "message": "net"
+  },
+  "cpPartialPrices": {
+    "message": "certains objets sans prix"
+  },
+  "cpBuyOnOpnskin": {
+    "message": "Acheter sur OpnSkin"
+  },
+  "popupShowFloat": {
+    "message": "Afficher float, usure et paint seed"
+  },
+  "popupShowTradeLock": {
+    "message": "Afficher le compte à rebours de trade lock"
+  },
+  "cpTradableIn": {
+    "message": "Échangeable dans $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpOpnskinSeller": {
+    "message": "Vendeur OpnSkin"
+  },
+  "cpIdentityVerified": {
+    "message": "identité vérifiée"
+  },
+  "cpSalesCount": {
+    "message": "$A$ ventes",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpMemberSince": {
+    "message": "depuis $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpVsSteam": {
+    "message": "$A$ vs Steam",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpWorthMoreOnOpnskin": {
+    "message": "$A$ valent plus sur OpnSkin",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpYoungAccountWarning": {
+    "message": "Compte Steam vieux de $A$ jours et vous donnez $B$ de plus que vous ne recevez. Schéma d'arnaque classique.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSurfaceProfile": {
+    "message": "Valeur d'inventaire sur les profils"
+  },
+  "cpInventoryCs2": {
+    "message": "Inventaire CS2"
+  },
+  "cpItems": {
+    "message": "$A$ objets",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpTradableValue": {
+    "message": "$A$ échangeables",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpInventoryPrivate": {
+    "message": "inventaire privé"
+  },
+  "cpInventoryThrottled": {
+    "message": "Steam limite les requêtes, réessayez dans une minute"
+  },
+  "cpInventoryUnavailable": {
+    "message": "inventaire indisponible"
+  },
+  "cpTopItems": {
+    "message": "top"
+  },
+  "cpViewShop": {
+    "message": "Voir la boutique"
+  },
+  "popupTradeHold": {
+    "message": "Steam retient tes échanges $DAYS$ jours. Active le Steam Guard Mobile Authenticator pour trader sur OpnSkin.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupTradeDevice": {
+    "message": "Steam bloque les échanges depuis ce navigateur : $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupTradeBlocked": {
+    "message": "Steam bloque tes échanges : $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupShow3d": {
+    "message": "Afficher « Voir en 3D » sur les skins CS2"
+  },
+  "cpView3D": {
+    "message": "Voir en 3D"
+  },
+  "cpOpenInNewTab": {
+    "message": "Ouvrir dans un nouvel onglet"
+  },
+  "cpClose": {
+    "message": "Fermer"
+  },
+  "cpTradesSuspended": {
+    "message": "Échanges Steam suspendus"
+  },
+  "cpProfileValue": {
+    "message": "Valeur $G$",
+    "placeholders": {
+      "g": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpProfilePrivate": {
+    "message": "Inventaire $G$ privé",
+    "placeholders": {
+      "g": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpProfileEmpty": {
+    "message": "Aucun item $G$",
+    "placeholders": {
+      "g": {
+        "content": "$1"
+      }
+    }
+  },
+  "cpProfileTop": {
+    "message": "Top"
+  },
+  "cpVerifiedSeller": {
+    "message": "Vendeur OpnSkin"
+  },
+  "cpProfileShop": {
+    "message": "Boutique"
+  }
+}

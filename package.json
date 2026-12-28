@@ -1,0 +1,31 @@
+{
+  "name": "@opnskin/extension",
+  "version": "3.2.11",
+  "private": true,
+  "scripts": {
+    "build": "webpack --mode production",
+    "build:icons": "node ./scripts/build-icons.mjs",
+    "dev": "webpack --mode development --watch",
+    "zip": "node ./scripts/zip-for-store.mjs",
+    "zip:source": "node ./scripts/zip-source.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config vitest.config.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.268",
+    "archiver": "^7.0.1",
+    "copy-webpack-plugin": "^14.0.0",
+    "sharp": "^0.35.6",
+    "sharp-ico": "^0.1.5",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.4.0",
+    "vitest": "^4.0.18",
+    "webpack": "^5.90.0",
+    "webpack-cli": "^5.1.0"
+  },
+  "dependencies": {
+    "@sentry/browser": "^10.42.0",
+    "preact": "^10.29.8"
+  },
+  "license": "GPL-3.0-only"
+}
