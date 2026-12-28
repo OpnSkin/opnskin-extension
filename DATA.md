@@ -52,7 +52,7 @@ It fills in, accepts and cancels trade offers for OpnSkin trades only. The rules
 
 To get or erase your data, write to privacy@opnskin.com. See the [privacy policy](https://opnskin.com/privacy).
 
-OpnSkin's servers also read public Steam inventories themselves: to check that an item sold has left the seller, and to keep the value curve going when your browser is closed. They use only a SteamID, never your session. Some of these reads go through a data provider, SteamWebAPI.
+OpnSkin's servers also read public Steam inventories themselves: to check that an item sold has left the seller, and to keep the value curve going when your browser is closed. They use only a SteamID, never your session. Some of these reads go through data providers, SteamWebAPI and SteamApis.
 
 ## Who else receives something
 
