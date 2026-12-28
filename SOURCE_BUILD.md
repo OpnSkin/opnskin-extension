@@ -1,4 +1,4 @@
-# OpnSkin extension — source & build instructions (for Mozilla AMO review)
+# OpnSkin extension: source & build instructions (for Mozilla AMO review)
 
 The submitted package contains webpack-bundled, minified JavaScript. These are
 the reproducible instructions to rebuild the exact submitted artifact from

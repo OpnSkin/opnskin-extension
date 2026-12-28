@@ -37,11 +37,11 @@ It cannot deposit or withdraw money, on OpnSkin or on any other site.
 
 ## What OpnSkin receives
 
-- **Without an account:** the names of the items to price, and the public SteamIDs of traders shown on Steam pages.
+- **Without an account:** the items to price, and the public SteamIDs and item ids shown on the Steam page.
 - **Signed in:** your inventory and its Steam history (items and dates, never who you traded with), the state of your OpnSkin trades, whether Steam holds or blocks your trades, and that you use the extension.
 - **If you list on other sites:** which items went there and where they sold. Never your API keys.
 
-Your API keys for other sites are encrypted in the browser and sent only to the site they belong to (`src/markets/keys.ts`). Error reports go to Sentry, with tokens and keys removed (`src/utils/sentry.ts`). Full details: [privacy policy](https://opnskin.com/privacy).
+Your API keys for other sites are encrypted in the browser and sent only to the site they belong to (`src/markets/keys.ts`). Error reports go to Sentry, with tokens and keys removed (`src/utils/sentry.ts`). Full details: [DATA.md](DATA.md) for what is read, sent and kept, [openapi.json](openapi.json) for every call and field ([open it in Swagger](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/OpnSkin/opnskin-extension/main/openapi.json)), and the [privacy policy](https://opnskin.com/privacy).
 
 ## Build it
 
@@ -59,6 +59,8 @@ To load it, open `chrome://extensions`, turn on Developer mode, choose **Load un
 ### Compare it with the store version
 
 The build is reproducible: check out the version you have installed, build it, and compare `dist/` with the installed files. The stores add their own signature files (`_metadata/`, `META-INF/`), and Chrome adds an `update_url` line to `manifest.json`.
+
+Last check: on 28 December 2026, version 3.2.11 downloaded from Firefox Add-ons was identical to this code, apart from Mozilla's signature.
 
 ## Where things are
 

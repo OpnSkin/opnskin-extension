@@ -1,0 +1,1878 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "What the OpnSkin extension sends to opnskin.com",
+    "version": "3.2.11",
+    "license": {
+      "name": "GPL-3.0-only",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+    },
+    "description": "Every call the extension makes to opnskin.com and every field it sends. No call carries a Steam cookie, a Steam token, a password or an API key. This documents the extension; it is not a public API and can change without notice. For what is read on Steam and how long data is kept, see DATA.md."
+  },
+  "servers": [
+    {
+      "url": "https://opnskin.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Prices (no account)"
+    },
+    {
+      "name": "Trades"
+    },
+    {
+      "name": "Inventory"
+    },
+    {
+      "name": "Selling"
+    },
+    {
+      "name": "Account"
+    }
+  ],
+  "paths": {
+    "/api/extension/prices/snapshot": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Every price of one game",
+        "description": "The whole list is downloaded, so OpnSkin does not learn which items you look at.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "app",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extension/prices": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Prices of items missing from the list",
+        "security": [],
+        "parameters": [
+          {
+            "name": "app",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Item names"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extension/history": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Price history of one item",
+        "security": [],
+        "parameters": [
+          {
+            "name": "app",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Item name"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extension/item-info": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Float and paint seed of items on a Steam page",
+        "security": [],
+        "parameters": [
+          {
+            "name": "app",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+            }
+          },
+          {
+            "name": "steamId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Owner of the items shown"
+            }
+          },
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Asset ids Steam gave no float for"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extension/traders": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Who is on the other side of a trade offer",
+        "security": [],
+        "parameters": [
+          {
+            "name": "s",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Public SteamIDs shown on the page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/currency/rates": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Exchange rates",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/transactions": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Your purchases and sales",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/active-trades": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The trades to follow on Steam",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/pending-verifications": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The trades to check again before payment",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/transactions/{id}/accept-handshake": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Accept a sale",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/transactions/{id}/refuse": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Refuse a sale",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/trade-groups/{id}/accept-handshake": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Accept the sale of several items",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/trade-groups/{id}/refuse": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Refuse the sale of several items",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/transactions/{id}/confirm-sent": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The Steam offer was sent",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "steamTradeOfferId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/detect-incoming-trade": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The seller's offer was seen on Steam",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transactionId",
+                  "tradeOfferId"
+                ],
+                "properties": {
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OpnSkin transaction",
+                    "format": "uuid"
+                  },
+                  "tradeOfferId": {
+                    "type": "string"
+                  },
+                  "partnerSteamId": {
+                    "type": "string",
+                    "description": "The other party of this OpnSkin trade"
+                  },
+                  "itemAssetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Items of the offer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/trade-status": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "State of an offer",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tradeOfferId",
+                  "state"
+                ],
+                "properties": {
+                  "tradeOfferId": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "integer",
+                    "description": "Steam's offer state"
+                  },
+                  "tradeId": {
+                    "type": "string",
+                    "description": "Steam's trade id, once accepted"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/transactions/{id}/confirm-receipt": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The item was received",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tradeid": {
+                    "type": "string"
+                  },
+                  "receiptItems": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "assetid": {
+                          "type": "string"
+                        },
+                        "classid": {
+                          "type": "string"
+                        },
+                        "instanceid": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": "Items on Steam's receipt"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/trade-history": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The trade is complete in Steam's history",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transactionId",
+                  "steamTradeId",
+                  "status",
+                  "verified"
+                ],
+                "properties": {
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OpnSkin transaction",
+                    "format": "uuid"
+                  },
+                  "steamTradeId": {
+                    "type": "string"
+                  },
+                  "newAssetId": {
+                    "type": "string",
+                    "description": "The item's id in the buyer's inventory"
+                  },
+                  "status": {
+                    "type": "integer",
+                    "description": "Steam's trade status"
+                  },
+                  "verified": {
+                    "type": "boolean",
+                    "description": "The exact item sold was matched"
+                  },
+                  "originalAssetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/verify-item": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The item is, or is not, where it should be",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transactionId",
+                  "role",
+                  "found"
+                ],
+                "properties": {
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OpnSkin transaction",
+                    "format": "uuid"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "buyer",
+                      "seller"
+                    ]
+                  },
+                  "found": {
+                    "type": "boolean"
+                  },
+                  "tradable": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/trade-reversal": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The trade was undone on Steam",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transactionId",
+                  "reason"
+                ],
+                "properties": {
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OpnSkin transaction",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "steamTradeId": {
+                    "type": "string"
+                  },
+                  "rollbackTradeId": {
+                    "type": "string"
+                  },
+                  "newState": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/transactions/{id}/report-rollback": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "The Steam offer no longer holds",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/confirm-trade-cancelled": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Your Steam offer was cancelled",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transactionId"
+                ],
+                "properties": {
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OpnSkin transaction",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/trade-eligibility": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "Which trade pages to read to know whether Steam holds your trades",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "summary": "What Steam says about your right to trade",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "sessionSteamId",
+                  "canTrade"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "account",
+                      "transaction"
+                    ]
+                  },
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OpnSkin transaction",
+                    "format": "uuid"
+                  },
+                  "sessionSteamId": {
+                    "type": "string",
+                    "description": "SteamID64 of your own account"
+                  },
+                  "canTrade": {
+                    "type": "boolean"
+                  },
+                  "myEscrowDays": {
+                    "type": "integer",
+                    "description": "Days Steam would hold your items",
+                    "nullable": true
+                  },
+                  "theirEscrowDays": {
+                    "type": "integer",
+                    "description": "Days Steam would hold the other side's items",
+                    "nullable": true
+                  },
+                  "blocker": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "partner"
+                    ],
+                    "nullable": true
+                  },
+                  "reason": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "Steam's error message, 500 characters at most",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/inventory": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Your inventory, to sell from it",
+        "description": "Sent when a sell page asks for it. Steam's own answer, passed on as it is.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "app_id",
+                  "synced_steam_id",
+                  "assets",
+                  "descriptions"
+                ],
+                "properties": {
+                  "app_id": {
+                    "type": "string",
+                    "description": "Steam game"
+                  },
+                  "synced_steam_id": {
+                    "type": "string",
+                    "description": "SteamID64 of your own account"
+                  },
+                  "assets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    },
+                    "description": "Your items: ids and quantities"
+                  },
+                  "descriptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    },
+                    "description": "Names, images, tags, tradable or not"
+                  },
+                  "asset_properties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    },
+                    "description": "Floats and paint seeds"
+                  },
+                  "force": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/value/snapshot": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "What your inventory holds, for the value curve",
+        "description": "Every 30 minutes at most.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "steamId",
+                  "appId",
+                  "holdings"
+                ],
+                "properties": {
+                  "steamId": {
+                    "type": "string",
+                    "description": "SteamID64 of your own account"
+                  },
+                  "appId": {
+                    "type": "integer",
+                    "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+                  },
+                  "holdings": {
+                    "type": "object",
+                    "description": "Item name and quantity",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/value/history": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Items that came in or left, for the value curve",
+        "description": "Up to 90 days the first time, then only what is new. Never who you traded with.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "steamId",
+                  "appId",
+                  "from",
+                  "to",
+                  "movements"
+                ],
+                "properties": {
+                  "steamId": {
+                    "type": "string",
+                    "description": "SteamID64 of your own account"
+                  },
+                  "appId": {
+                    "type": "integer",
+                    "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "description": "Start of the period, ms"
+                  },
+                  "to": {
+                    "type": "integer",
+                    "description": "End of the period, ms"
+                  },
+                  "movements": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "t",
+                        "n",
+                        "d"
+                      ],
+                      "properties": {
+                        "t": {
+                          "type": "integer",
+                          "description": "When, ms"
+                        },
+                        "n": {
+                          "type": "string",
+                          "description": "Item name"
+                        },
+                        "d": {
+                          "type": "integer",
+                          "description": "Quantity, positive in, negative out"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/value/move-note": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "What you wrote about a move (gift, loan, amount)",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "steamId",
+                  "appId",
+                  "key"
+                ],
+                "properties": {
+                  "steamId": {
+                    "type": "string",
+                    "description": "SteamID64 of your own account"
+                  },
+                  "appId": {
+                    "type": "integer",
+                    "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "The move"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "amountCents": {
+                    "type": "integer",
+                    "description": "EUR cents",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/value/series": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "The value curve",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "app",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Steam game: 730 CS2, 570 Dota 2, 252490 Rust, 440 TF2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/inventory/sell": {
+      "get": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Your synced items and their prices",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/offers/bulk": {
+      "post": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Put items on sale",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "via": {
+                    "type": "string",
+                    "description": "Always 'extension'"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "itemId",
+                        "itemName",
+                        "itemImage",
+                        "game",
+                        "price"
+                      ],
+                      "properties": {
+                        "itemId": {
+                          "type": "string",
+                          "description": "Steam asset id"
+                        },
+                        "itemName": {
+                          "type": "string"
+                        },
+                        "itemImage": {
+                          "type": "string"
+                        },
+                        "rarityCode": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "game": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number",
+                          "description": "EUR"
+                        },
+                        "followPriceTrend": {
+                          "type": "boolean"
+                        },
+                        "allowBargain": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/offers/mine/ids": {
+      "get": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Your items on sale",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/offers/{id}/price": {
+      "put": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Change a price",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "price"
+                ],
+                "properties": {
+                  "price": {
+                    "type": "number",
+                    "description": "EUR"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/offers/{id}": {
+      "delete": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Take an item off sale",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/buy-orders/best": {
+      "get": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Best buy order for an item",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "game",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "float",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/user/fee-preview": {
+      "get": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "Your seller fee",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/crosslist-events": {
+      "post": {
+        "tags": [
+          "Selling"
+        ],
+        "summary": "What happened to your items on other sites",
+        "description": "Only if you connected another site. Never your API keys, never a price.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "events"
+                ],
+                "properties": {
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "at",
+                        "assetId",
+                        "venue",
+                        "action"
+                      ],
+                      "properties": {
+                        "at": {
+                          "type": "integer",
+                          "description": "ms"
+                        },
+                        "assetId": {
+                          "type": "string"
+                        },
+                        "venue": {
+                          "type": "string"
+                        },
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "listed",
+                            "delisted",
+                            "failed"
+                          ]
+                        },
+                        "soldOn": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your OpnSkin account",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Save your trade link or e-mail",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tradeUrl": {
+                    "type": "string",
+                    "description": "Read from your Steam settings; can be switched off"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Typed by you in the panel"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/user/payout-country": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Save the country you are paid in",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "country"
+                ],
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "description": "Chosen by you in the panel"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/wallet/overview": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your OpnSkin balance (read only)",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/extension/ping": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "The panel was opened",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "description": "Extension version"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/csrf-token": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Token that protects the calls above",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Sign out",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sid",
+        "description": "Your opnskin.com session, added by the browser"
+      }
+    }
+  }
+}
