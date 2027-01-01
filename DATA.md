@@ -1,6 +1,6 @@
 # Steam data: what the extension reads, sends and keeps
 
-This page describes version 3.2.11. Every call to opnskin.com, field by field, is in [openapi.json](openapi.json). A test fails when the code calls an address missing from that file.
+This page describes version 3.2.12. Every call to opnskin.com, field by field, is in [openapi.json](openapi.json). A test fails when the code calls an address missing from that file.
 
 ## The short version
 
@@ -8,6 +8,10 @@ This page describes version 3.2.11. Every call to opnskin.com, field by field, i
 - The extension never sees your Steam password or your Steam Guard codes.
 - Without an OpnSkin account, it sends no inventory. It asks for prices, and for public facts about the traders and items on the page.
 - With an account, OpnSkin receives your inventory, the items that came in or left, and the state of your OpnSkin trades.
+
+## Signing in
+
+When you click "Continue as ...", the extension opens Steam's OpenID login in the background and confirms it for you, only on that click. OpnSkin receives Steam's signed answer: your SteamID. If Steam needs you (signed out, another account), a small Steam window opens. The code is in `src/steam/opnskin-login.ts`.
 
 ## What it reads on Steam
 

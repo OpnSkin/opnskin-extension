@@ -499,7 +499,6 @@ select.field, .opt select { appearance: none; background-image: linear-gradient(
 
 /* Cross-listing (Lister sheet, Settings). */
 .kv.also { flex-wrap: wrap; gap: 6px; }
-.kv.also .chips { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .cross-sum { display: grid; gap: 2px; font-size: 12px; }
 .cross-sum .ok { color: var(--text-2); }
 .srow-s.err { color: var(--danger); }
@@ -588,13 +587,7 @@ select.field, .opt select { appearance: none; background-image: linear-gradient(
 .xbtns { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .mini.primary { background: var(--blue); color: #fff; }
 .row-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-/* Sell sheet: price per site, shortcuts and a free field. */
-.xrow { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: space-between; padding: 6px 0; }
-.xrow-t { flex-basis: 100%; color: var(--text-2); font-size: 12px; }
-.xrow .chips { display: flex; gap: 4px; flex-wrap: wrap; }
-.xrow .chip { height: 28px; padding: 0 9px; }
 .xin.bad { box-shadow: inset 0 0 0 1px var(--danger); }
-.xrow .xmin { flex-basis: 100%; }
 .xeq { color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .xchip .under-mark { width: 10px; height: 10px; color: var(--text-2); flex: none; }
 /* Listings: On OpnSkin / Elsewhere only, the home's segmented control with two parts. */
@@ -609,3 +602,28 @@ select.field, .opt select { appearance: none; background-image: linear-gradient(
 /* On a trade, the logo says where the item sold: a size larger, the same for every site. */
 .ev-t .mkmark { width: 18px; height: 18px; border-radius: 5px; vertical-align: -4px; }
 .chip:has(.mkmark) { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* Sell sheet: one line per site, the cheapest there beside the seller's price. */
+.modal > * { flex-shrink: 0; }
+.modal > .btn.big { position: sticky; bottom: 0; z-index: 2; }
+.modal > .btn.big:disabled { opacity: 1; background: var(--blue-subtle); color: var(--text-2); box-shadow: none; }
+.seg.cmp-seg { margin: 0; background: var(--s1); }
+.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cmp th { padding: 0 0 6px; color: var(--text-2); font-weight: 500; font-size: 11.5px; text-align: right; }
+.cmp td { height: 42px; border-top: 1px solid var(--divider); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp th:first-child, .cmp td:first-child { text-align: left; }
+.cmp td + td { padding-left: 5px; }
+.cmp b { font-weight: 600; }
+.cmp .who { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.cmp .who:disabled { opacity: 1; }
+.cmp .who .mkmark { width: 18px; height: 18px; margin: 0; }
+.cmp .off { color: var(--text-2); }
+.cmp .off .mkmark { opacity: .5; }
+.cmp .unk { color: var(--text-2); }
+.cmp .xin { height: 28px; padding: 0 6px; }
+.cmp .xin input { width: 44px; text-align: right; }
+.sk-cell { display: inline-block; width: 48px; height: 11px; border-radius: 4px; background: var(--s3); }
+
+/* Sign-in: the two-factor code. */
+.login-code { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.field.code { height: 48px; max-width: 240px; text-align: center; font-size: 20px; letter-spacing: .35em; padding-left: calc(12px + .35em); font-variant-numeric: tabular-nums; }

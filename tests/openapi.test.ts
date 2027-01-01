@@ -13,9 +13,7 @@ const called = new Set(
     .flatMap((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8').split('\n'))
     .filter((line) => !/^\s*(\*|\/\/|\/\*)/.test(line))
     .flatMap((line) => [...line.matchAll(/[`'"](?:\$\{(?:SITE_URL|OPNSKIN_BASE_URL)\})?(\/api\/(?:\$\{[^}]*\}|[^`'"?$])*)/g)].map((m) => shape(m[1])))
-    .flatMap((p) => (p.endsWith('{answer}') ? ['accept-handshake', 'refuse'].map((a) => p.replace('{answer}', a)) : [p]))
-    // Opened in a tab for the user to sign in: a page, not a call.
-    .filter((p) => p !== '/api/auth/steam'),
+    .flatMap((p) => (p.endsWith('{answer}') ? ['accept-handshake', 'refuse'].map((a) => p.replace('{answer}', a)) : [p])),
 );
 
 describe('openapi.json', () => {

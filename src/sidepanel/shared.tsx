@@ -108,10 +108,10 @@ export function minutesAgo(at: number | string | null | undefined): number | nul
 }
 
 /** Re-run a loader whenever one of these runtime messages arrives. */
-export function useRuntimeEvent(types: string[], cb: () => void) {
+export function useRuntimeEvent(types: string[], cb: (msg: any) => void) {
   useEffect(() => {
     const listener = (msg: any) => {
-      if (msg && types.includes(msg.type)) cb();
+      if (msg && types.includes(msg.type)) cb(msg);
     };
     chrome.runtime.onMessage.addListener(listener);
     return () => chrome.runtime.onMessage.removeListener(listener);

@@ -30,6 +30,7 @@ export const TTL = {
   inventory: 5 * 60_000, // /api/inventory/sell: a server snapshot that changes on sync only
   listings: 30_000, // /api/offers/mine/ids
   fee: 10 * 60_000, // /api/user/fee-preview
+  marketPrices: 15 * 60_000, // /api/extension/market-prices, once per selection
   picks: 10 * 60_000, // Top picks: prices + up to 12 buy-order lookups
 } as const;
 

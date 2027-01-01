@@ -60,7 +60,7 @@ To load it, open `chrome://extensions`, turn on Developer mode, choose **Load un
 
 The build is reproducible: check out the version you have installed, build it, and compare `dist/` with the installed files. The stores add their own signature files (`_metadata/`, `META-INF/`), and Chrome adds an `update_url` line to `manifest.json`.
 
-Last check: on 28 December 2026, version 3.2.11 downloaded from Firefox Add-ons was identical to this code, apart from Mozilla's signature.
+Last check: on 1 January 2027, version 3.2.12 downloaded from the Chrome Web Store and from Firefox Add-ons was identical to this code, apart from those additions.
 
 ## Where things are
 

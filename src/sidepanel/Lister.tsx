@@ -17,12 +17,14 @@ import {
   type NewListing,
 } from '../api/opnskin-client';
 import { fetchOwnTradeUrl } from '../steam/own-account';
-import { useCached, invalidate, TTL } from './cache';
-import { formatPrice } from '../core/format';
+import { cached, useCached, invalidate, TTL } from './cache';
+import { formatPrice, getDisplayRate } from '../core/format';
 import { IconSteam, IconCheck } from './icons';
 import { connectedMarkets, MARKET_LABEL, takesGame, type Market } from '../markets/keys';
-import { displayIsUsd, displaySymbol, displayToUsdCents, usd as fmtUsd, usdCentsToDisplayInput, usdInDisplay, useUsdRate } from './usd';
-import { crossList, crossSummary, floorCents, getCrossPrefs, getCrossRecords, marketsOf, priceFor, setCrossPrefs, type CrossResult, type ElsewhereItem } from '../markets/crosslist';
+import { displaySymbol, displayToUsdCents, usd as fmtUsd, useUsdRate } from './usd';
+import { fetchMarketPrices, MARKET_FEE_PCT, opnskinPriceUnder, undercut, type MarketPriceMap, type PriceMode } from '../markets/market-prices';
+import { sendCompanion, type PriceMap } from '../core/messages';
+import { crossList, crossSummary, getCrossPrefs, getCrossRecords, marketsOf, setCrossPrefs, type CrossResult, type ElsewhereItem } from '../markets/crosslist';
 
 export type SetupCode = 'SELLER_SETUP_REQUIRED' | 'EMAIL_REQUIRED' | 'SELLER_COUNTRY_REQUIRED';
 const SETUP_CODES = new Set<string>(['SELLER_SETUP_REQUIRED', 'EMAIL_REQUIRED', 'SELLER_COUNTRY_REQUIRED']);
@@ -100,6 +102,11 @@ function feeRate(fee: FeePreview | null): number {
   return typeof fee?.currentFeeRate === 'number' ? fee.currentFeeRate : 2;
 }
 
+const MODES: PriceMode[] = ['same', 'low', 'free'];
+
+/** The sum of prices in EUR, or `none` as soon as one is unknown. */
+const sumOr = (prices: Array<number | null>, none: string) => (prices.every((p) => p !== null && p > 0) ? formatPrice(prices.reduce<number>((t, p) => t + p!, 0)) : <span class="unk">{none}</span>);
+
 export interface Chip {
   label: string;
   on?: boolean;
@@ -123,6 +130,8 @@ export function SellFlow({
   invalid,
   chips,
   live,
+  onReprice,
+  onConnect,
   onListed,
 }: {
   items: NewListing[];
@@ -130,6 +139,10 @@ export function SellFlow({
   chips: Chip[];
   /** Live pricing switch, on the Sell screen only. */
   live?: { value: boolean; set: (v: boolean) => void };
+  /** New OpnSkin prices (EUR) by item id, set from the sheet. */
+  onReprice: (prices: Record<string, number>) => void;
+  /** Opens the settings, where the other sites are connected. */
+  onConnect: () => void;
   /** `note`: what happened on the other marketplaces (cross-listing), for the toast. */
   onListed: (created: number, listedIds: string[], note?: ListedNote) => void;
 }) {
@@ -139,17 +152,20 @@ export function SellFlow({
   const [setup, setSetup] = useState<SetupCode | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Cross-listing: the other marketplaces the seller connected (Settings).
-  const [connected, setConnected] = useState<Market[]>([]);
+  const [connected, setConnected] = useState<Market[] | null>(null);
   // Only the sites that take every selected item's game.
-  const markets = useMemo(() => connected.filter((m) => items.every((i) => takesGame(m, i.game))), [connected, items]);
+  const markets = useMemo(() => (connected ?? []).filter((m) => items.every((i) => takesGame(m, i.game))), [connected, items]);
   const [also, setAlso] = useState<Set<Market>>(new Set());
-  // Markup over the OpnSkin price, per site: 0 % at the least, OpnSkin is never the dearer.
+  // How prices there are chosen, one choice for every site.
+  const [mode, setMode] = useState<PriceMode>('same');
+  // "I choose", several items: a markup over the OpnSkin price, per site.
   const [markups, setMarkups] = useState<Partial<Record<Market, number>>>({});
-  // With one item, the price there in USD, shown next to its markup.
-  const [usd, setUsd] = useState<Partial<Record<Market, number>>>({});
-  // With one item, a price typed in USD per site (overrides the markup), and the OpnSkin floor.
+  // "I choose", one item: its price per site, typed in the display currency.
   const [typed, setTyped] = useState<Partial<Record<Market, string>>>({});
-  const [floor, setFloor] = useState<number | null>(null);
+  const [typedOwn, setTypedOwn] = useState<string | null>(null);
+  // The cheapest listing of each item there, and on OpnSkin. Null while loading.
+  const [cheapest, setCheapest] = useState<MarketPriceMap | null>(null);
+  const [ownCheapest, setOwnCheapest] = useState<PriceMap>({});
   const usdRate = useUsdRate();
   // Where each item is already on sale (made by hand there, or by the extension): never listed there twice.
   const [already, setAlready] = useState<Record<string, Market[]>>({});
@@ -179,52 +195,84 @@ export function SellFlow({
     getCrossPrefs().then((p) => {
       setAlso(new Set(p.markets));
       setMarkups(p.markups);
+      setMode(p.mode ?? (Object.values(p.markups).some((x) => x > 0) ? 'free' : 'same'));
     }).catch(() => {});
   }, [open]);
 
+  // Another selection: what was typed was for the previous item.
+  const selected = items.map((i) => i.itemId).join();
+  useEffect(() => {
+    setTyped({});
+    setTypedOwn(null);
+  }, [selected]);
+
+  const names = [...new Set(items.map((i) => i.itemName))].sort();
+  const comparing = open && markets.length > 0;
+  useEffect(() => {
+    if (!comparing) return;
+    let live = true;
+    setCheapest(null);
+    // No answer (offline, server busy) reads as "unknown": selling goes on without the comparison.
+    cached(`market-prices:${names.join('|')}`, TTL.marketPrices, () => fetchMarketPrices(names))
+      .catch(() => ({}) as MarketPriceMap)
+      .then((p) => live && setCheapest(p));
+    sendCompanion<PriceMap>({ type: 'CP_GET_PRICES', appId: 730, names })
+      .then((p) => live && setOwnCheapest(p ?? {}))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [comparing, names.join('|')]);
+
+  const savePrefs = (p: { markets?: Market[]; markups?: Partial<Record<Market, number>>; mode?: PriceMode }) => {
+    setCrossPrefs(p).catch(() => {});
+  };
   const toggleAlso = (m: Market) => {
     const next = new Set(also);
     if (next.has(m)) next.delete(m);
     else next.add(m);
     setAlso(next);
-    setCrossPrefs({ markets: [...next], markups }).catch(() => {});
+    savePrefs({ markets: [...next] });
   };
-
+  const pickMode = (next: PriceMode) => {
+    setMode(next);
+    savePrefs({ mode: next });
+  };
   const setMarkupFor = (m: Market, pct: number) => {
-    setTyped((t) => ({ ...t, [m]: undefined }));
     const next = { ...markups, [m]: Math.min(200, Math.max(0, Math.round(pct * 10) / 10)) };
     setMarkups(next);
-    setCrossPrefs({ markets: [...also], markups: next }).catch(() => {});
+    savePrefs({ markups: next });
   };
 
-  useEffect(() => {
-    if (items.length !== 1) {
-      setUsd({});
-      setFloor(null);
-      return;
+  const one = items.length === 1;
+  const toList = (m: Market) => items.filter((i) => !already[i.itemId]?.includes(m));
+  const floorOf = (i: NewListing) => (usdRate ? Math.ceil(i.price * usdRate * 100) : null);
+  /** The price of an item on a site, in USD cents. Null without a rate, NaN when what is typed is not a price. */
+  const centsOn = (m: Market, i: NewListing): number | null => {
+    const floor = floorOf(i);
+    if (floor === null || !usdRate) return null;
+    if (mode === 'low') {
+      const there = cheapest?.[i.itemName]?.[m];
+      return there ? undercut(there.p, usdRate) : floor;
     }
-    let live = true;
-    floorCents(items[0].price).then((f) => live && setFloor(f));
-    Promise.all(markets.map(async (m) => [m, await priceFor(items[0].price, markups[m] ?? 0)] as const)).then((pairs) => {
-      if (live) setUsd(Object.fromEntries(pairs.filter(([, c]) => c !== null).map(([m, c]) => [m, c as number])));
-    });
-    return () => {
-      live = false;
-    };
-  }, [items, markets, markups]);
-
-  // Typed in the display currency, sent in USD.
-  const typedCents = (m: Market): number | null => {
-    const v = typed[m];
-    if (v === undefined || items.length !== 1) return null;
-    return displayToUsdCents(v, usdRate) ?? NaN;
+    if (mode === 'same') return floor;
+    if (one && typed[m] !== undefined) return displayToUsdCents(typed[m]!, usdRate) ?? NaN;
+    return Math.max(floor, Math.round(i.price * (1 + (markups[m] ?? 0) / 100) * usdRate * 100));
   };
-  // A typed price under the OpnSkin price (or not a price) blocks the listing.
-  const crossInvalid = markets.some((m) => {
-    if (!also.has(m) || items.every((i) => already[i.itemId]?.includes(m))) return false;
-    const c = typedCents(m);
-    return c !== null && (Number.isNaN(c) || (floor !== null && c < floor));
-  });
+  const chosen = markets.filter((m) => also.has(m) && toList(m).length > 0);
+  const notAPrice = chosen.some((m) => toList(m).some((i) => Number.isNaN(centsOn(m, i))));
+  // OpnSkin is never the dearer: a lower price elsewhere waits until OpnSkin comes down too.
+  const under = chosen.filter((m) => toList(m).some((i) => (centsOn(m, i) ?? Infinity) < (floorOf(i) ?? 0)));
+  const lowered: Record<string, number> = {};
+  if (usdRate) {
+    for (const i of items) {
+      const lowest = Math.min(...chosen.filter((m) => toList(m).includes(i)).map((m) => centsOn(m, i) ?? Infinity));
+      if (lowest < (floorOf(i) ?? 0)) lowered[i.itemId] = opnskinPriceUnder(lowest, usdRate);
+    }
+  }
+  const crossInvalid = notAPrice || under.length > 0 || (mode === 'low' && chosen.length > 0 && cheapest === null);
+  const loweredTotal = items.reduce((s, i) => s + (lowered[i.itemId] ?? i.price), 0);
+  const unknownThere = mode === 'low' && cheapest ? chosen.filter((m) => toList(m).some((i) => !cheapest[i.itemName]?.[m])) : [];
 
   const total = items.reduce((s, i) => s + i.price, 0);
   const rate = feeRate(fee);
@@ -238,18 +286,21 @@ export function SellFlow({
       const res = await createListings(items);
       invalidate('listings', 'picks', 'state');
       const ok = res.results.filter((r) => r.success).map((r) => r.itemId);
-      const chosen = markets.filter((m) => also.has(m) && items.some((i) => !already[i.itemId]?.includes(m)));
       let note: ListedNote | undefined;
       if (chosen.length && ok.length) {
-        // Listed on OpnSkin: now on the other sites, at the same price in USD (plus the markup).
-        const listedItems = items.filter((i) => ok.includes(i.itemId));
+        // Listed on OpnSkin: now on the other sites, at the prices of the table.
         const results: CrossResult[] = [];
         for (const m of chosen) {
           // Already on sale there: left as it is (taken in just below), never listed twice.
-          const toList = listedItems.filter((i) => !already[i.itemId]?.includes(m));
-          if (!toList.length) continue;
-          const exact = typedCents(m);
-          results.push(...(await crossList(toList, [m], markups, exact && !Number.isNaN(exact) ? exact : undefined)));
+          const rows = toList(m).filter((i) => ok.includes(i.itemId));
+          if (!rows.length) continue;
+          // Same price as OpnSkin: left to crossList, at the rate of the moment.
+          const exact: Record<string, number> = {};
+          for (const i of rows) {
+            const cents = centsOn(m, i);
+            if (cents !== null && cents !== floorOf(i)) exact[i.itemId] = cents;
+          }
+          results.push(...(await crossList(rows, [m], 0, exact)));
         }
         if (results.length) note = { text: crossSummary(results, MARKET_LABEL, L.mkListedN, L.mkFailedN, L.mkReason), failed: results.some((r) => r.failed.length > 0), client: results.find((r) => r.failed[0]?.code === 'CLIENT_MISSING')?.market };
       }
@@ -288,14 +339,14 @@ export function SellFlow({
             <div class="stack">
               {items.slice(0, 3).map((i) => <Thumb src={i.itemImage} rarity={i.rarityCode} />)}
             </div>
-            <h3>{L.sellN(items.length)}</h3>
+            <h3>{one ? items[0].itemName : L.sellN(items.length)}</h3>
             <div class="chips">
               {chips.map((c) => (
                 <button class={`chip ${c.on ? 'on' : ''}`} onClick={c.onClick}>{c.label}</button>
               ))}
             </div>
             <div>
-              <div class="kv"><span>{L.totalPrice}</span><b class="num">{formatPrice(total)}</b></div>
+              {markets.length === 0 && <div class="kv"><span>{L.totalPrice}</span><b class="num">{formatPrice(total)}</b></div>}
               <div class="kv">
                 <span>{L.sellerFee}</span>
                 <b class="num">{fee?.freeWindow?.feeFree ? L.feeFree(fee.freeWindow.remaining) : `${rate.toLocaleString()} %`}</b>
@@ -306,80 +357,117 @@ export function SellFlow({
                   <Toggle checked={live.value} onChange={live.set} label={L.live} />
                 </div>
               )}
-              <div class="kv"><span>{L.youGet}</span><b class="num ok">{formatPrice(net)}</b></div>
-              {connected.length > markets.length && <p class="hint">{L.mkCs2Only(connected.filter((m) => !markets.includes(m)).map((m) => MARKET_LABEL[m]))}</p>}
-              {markets.length > 0 && (
-                <div class="kv also">
-                  <span>{L.mkAlso}</span>
-                  <span class="chips">
+              {markets.length === 0 && <div class="kv"><span>{L.youGet}</span><b class="num ok">{formatPrice(net)}</b></div>}
+              {connected && connected.length > markets.length && <p class="hint">{L.mkCs2Only(connected.filter((m) => !markets.includes(m)).map((m) => MARKET_LABEL[m]))}</p>}
+              {connected?.length === 0 && (
+                <div class="kv also"><span>{L.mkConnectWhy}</span><button class="mini" onClick={onConnect}>{L.mkConnectOne}</button></div>
+              )}
+            </div>
+            {markets.length > 0 && (
+              <>
+                <div class="seg cmp-seg">
+                  <span class="ind" style={{ transform: `translateX(${MODES.indexOf(mode) * 100}%)` }} />
+                  {MODES.map((k) => (
+                    <button class={mode === k ? 'on' : ''} aria-pressed={mode === k} onClick={() => pickMode(k)}>{L.mkMode[k]}</button>
+                  ))}
+                </div>
+                <table class="cmp">
+                  <thead><tr><th>{L.mkSite}</th><th>{L.mkCheapest}</th><th>{L.mkYourPrice}</th><th>{L.youGet}</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="who"><MarketMark m="opnskin" />OpnSkin</span></td>
+                      <td>{sumOr(items.map((i) => ownCheapest[i.itemName]?.o ?? null), L.mkNone)}</td>
+                      <td>
+                        {mode === 'free' && one ? (
+                          <label class={`xin ${invalid ? 'bad' : ''}`}>
+                            {displaySymbol()}
+                            <input
+                              inputMode="decimal"
+                              value={typedOwn ?? (items[0].price * getDisplayRate()).toFixed(2)}
+                              onInput={(e) => {
+                                const v = (e.target as HTMLInputElement).value;
+                                setTypedOwn(v);
+                                const n = Number(v.replace(',', '.'));
+                                onReprice({ [items[0].itemId]: Number.isFinite(n) ? Math.round((n / getDisplayRate()) * 100) / 100 : 0 });
+                              }}
+                              aria-label={L.priceOnOpnSkin}
+                            />
+                          </label>
+                        ) : <b>{formatPrice(total)}</b>}
+                      </td>
+                      <td>{formatPrice(net)}</td>
+                    </tr>
                     {markets.map((m) => {
-                      const n = items.filter((i) => already[i.itemId]?.includes(m)).length;
-                      const all = n > 0 && n === items.length;
+                      const rows = toList(m);
+                      const all = rows.length === 0;
+                      const on = also.has(m) && !all;
+                      const cents = rows.map((i) => centsOn(m, i));
+                      const sum = cents.every((c) => c !== null && !Number.isNaN(c)) ? cents.reduce<number>((t, c) => t + c!, 0) : null;
+                      const fee = MARKET_FEE_PCT[m];
+                      // At the OpnSkin price: shown as such, not as its rounded dollars converted back.
+                      const asOpnSkin = rows.every((i, n) => cents[n] === floorOf(i));
+                      const eur = asOpnSkin ? rows.reduce((t, i) => t + i.price, 0) : sum && usdRate ? sum / 100 / usdRate : null;
                       return (
-                        <button class={`chip ${also.has(m) && !all ? 'on' : ''}`} disabled={all} onClick={() => toggleAlso(m)} title={all ? L.mkAlreadyAll(MARKET_LABEL[m]) : undefined}>
-                          <MarketMark m={m} />{MARKET_LABEL[m]}{all ? ` · ${L.mkAlreadyShort}` : ''}
-                        </button>
+                        <tr class={on ? '' : 'off'}>
+                          <td>
+                            <button class="who" disabled={all} aria-pressed={on} title={all ? L.mkAlreadyAll(MARKET_LABEL[m]) : undefined} onClick={() => toggleAlso(m)}>
+                              <span class="check" aria-pressed={on}>{on && <IconCheck size={12} />}</span>
+                              <MarketMark m={m} />{MARKET_LABEL[m]}
+                            </button>
+                          </td>
+                          <td>
+                            {cheapest === null ? <span class="sk-cell" /> : sumOr((all ? items : rows).map((i) => {
+                              const p = cheapest[i.itemName]?.[m]?.p;
+                              return p ? p / 100 : null;
+                            }), L.mkUnknown)}
+                          </td>
+                          {all ? <td colSpan={2}>{L.mkAlreadyShort}</td> : !on ? <td colSpan={2} /> : (
+                            <>
+                              <td title={sum ? `${fmtUsd(sum)} ${L.mkThere(MARKET_LABEL[m])}` : undefined}>
+                                {mode === 'free' ? (
+                                  <label class={`xin ${under.includes(m) || cents.some(Number.isNaN) ? 'bad' : ''}`}>
+                                    {one ? displaySymbol() : '+'}
+                                    <input
+                                      inputMode="decimal"
+                                      value={one ? typed[m] ?? (eur ? (eur * getDisplayRate()).toFixed(2) : '') : String(markups[m] ?? 0)}
+                                      onInput={(e) => {
+                                        const v = (e.target as HTMLInputElement).value;
+                                        if (one) return setTyped({ ...typed, [m]: v });
+                                        const n = Number(v.replace(',', '.'));
+                                        if (Number.isFinite(n)) setMarkupFor(m, n);
+                                      }}
+                                      aria-label={L.mkPriceOn(MARKET_LABEL[m])}
+                                    />
+                                    {!one && '%'}
+                                  </label>
+                                ) : mode === 'low' && cheapest === null ? <span class="sk-cell" /> : <b>{eur ? formatPrice(eur) : ''}</b>}
+                              </td>
+                              <td title={fee === undefined ? L.mkFeeUnknown(MARKET_LABEL[m]) : `${fee} %`}>
+                                {fee === undefined ? <span class="unk">{L.mkFeeVaries}</span> : eur && !(mode === 'low' && cheapest === null) ? formatPrice(eur * (1 - fee / 100)) : ''}
+                              </td>
+                            </>
+                          )}
+                        </tr>
                       );
                     })}
-                  </span>
-                </div>
-              )}
-              {markets.map((m) => {
-                const n = items.filter((i) => already[i.itemId]?.includes(m)).length;
-                return n > 0 && n < items.length && also.has(m) ? <p class="hint">{L.mkAlreadySome(MARKET_LABEL[m], n)}</p> : null;
-              })}
-              {markets.filter((m) => also.has(m) && items.some((i) => !already[i.itemId]?.includes(m))).map((m) => {
-                const pct = markups[m] ?? 0;
-                const one = items.length === 1;
-                const cents = typedCents(m);
-                const low = cents !== null && (Number.isNaN(cents) || (floor !== null && cents < floor));
-                return (
-                  <div class="xrow">
-                    <span class="xrow-t">{L.mkPriceOn(MARKET_LABEL[m])}</span>
-                    <span class="chips">
-                      {[0, 5, 10].map((p) => (
-                        <button class={`chip ${typed[m] === undefined && pct === p ? 'on' : ''}`} onClick={() => setMarkupFor(m, p)}>
-                          {p ? `+${p} %` : L.mkSamePrice}
-                        </button>
-                      ))}
+                  </tbody>
+                </table>
+                {under.length > 0 && !notAPrice && (
+                  <div class="notice warn">
+                    <span class="notice-body">
+                      <span>{L.mkUnderOpnSkin(under.map((m) => MARKET_LABEL[m]))}</span>
+                      <button class="mini" onClick={() => { setTypedOwn(null); onReprice(lowered); }}>{L.mkLowerOpnSkin(formatPrice(loweredTotal))}</button>
                     </span>
-                    {one ? (
-                      <label class={`xin ${low ? 'bad' : ''}`}>
-                        {displaySymbol()}
-                        <input
-                          inputMode="decimal"
-                          value={typed[m] ?? (usd[m] != null ? usdCentsToDisplayInput(usd[m]!, usdRate) : '')}
-                          onInput={(e) => setTyped({ ...typed, [m]: (e.target as HTMLInputElement).value })}
-                          aria-label={L.mkPriceOn(MARKET_LABEL[m])}
-                        />
-                      </label>
-                    ) : (
-                      <label class="xin">
-                        +
-                        <input
-                          inputMode="decimal"
-                          value={String(pct)}
-                          onInput={(e) => {
-                            const n = Number((e.target as HTMLInputElement).value.replace(',', '.'));
-                            if (Number.isFinite(n)) setMarkupFor(m, n);
-                          }}
-                          aria-label={L.mkMarkup}
-                        />
-                        %
-                      </label>
-                    )}
-                    {one && !displayIsUsd() && (() => {
-                      const c = cents ?? usd[m] ?? null;
-                      return c != null && Number.isFinite(c) && c > 0 ? <span class="xeq">= {fmtUsd(c)} {L.mkThere(MARKET_LABEL[m])}</span> : null;
-                    })()}
-                    {one && low && floor !== null && (
-                      <span class="xmin err">{L.mkMin(usdInDisplay(floor, usdRate) ?? fmtUsd(floor))}</span>
-                    )}
                   </div>
-                );
-              })}
-              {markets.some((m) => also.has(m)) && <p class="hint">{L.mkNeverCheaper}</p>}
-            </div>
+                )}
+                {unknownThere.length > 0 && <p class="hint">{L.mkUnknownSame(unknownThere.map((m) => MARKET_LABEL[m]))}</p>}
+                {markets.map((m) => {
+                  const n = items.length - toList(m).length;
+                  return n > 0 && n < items.length && also.has(m) ? <p class="hint">{L.mkAlreadySome(MARKET_LABEL[m], n)}</p> : null;
+                })}
+                <p class="hint">{L.mkCheapestNote}</p>
+              </>
+            )}
             {invalid && <p class="err">{L.priceMax}</p>}
             {error && <p class="err">{error}</p>}
             {setup && (
@@ -393,7 +481,7 @@ export function SellFlow({
             )}
             <button class="btn primary big" disabled={busy || invalid || crossInvalid || items.length === 0} onClick={submit}>
               {busy ? <Spinner /> : null}
-              {busy ? L.listing : L.listFor}
+              {busy ? L.listing : chosen.length ? L.listOnN(chosen.length + 1) : L.listFor}
             </button>
           </div>
         </>

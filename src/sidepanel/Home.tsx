@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { LocalValue, PopupState } from '../core/companion-handler';
 import { setShownGame } from '../core/shown-game';
 import type { OpnskinTransaction } from '../utils/types';
+import { LoginCode } from './Login';
+import { useSignIn } from './useSignIn';
 import { L } from './i18n';
 import { Curve, MORPH_MS, easeInOut } from './ValueCurve';
 import { MoveDetail, MoveRow } from './Moves';
@@ -11,7 +13,7 @@ import { withoutReversed, type ReversedTrade } from '../core/reversed-trades';
 import { useUsdRate } from './usd';
 import { withMarketSales, type InventoryMove, type MoveNote } from '../core/moves';
 import { rememberedSales, type RememberedSale } from '../markets/market-memory';
-import { site, openTab, Thumb, minutesAgo, useRuntimeEvent, GAMES, GameTabs, type GameKey } from './shared';
+import { site, openTab, Thumb, minutesAgo, useRuntimeEvent, GAMES, GameTabs, type GameKey, Spinner } from './shared';
 import { formatPrice } from '../core/format';
 import { getAutoDelistLog, type AutoDelistEntry } from '../core/auto-delist';
 import { getSellInventory, referencePrice, OPNSKIN_BASE_URL, type SellItem } from '../api/opnskin-client';
@@ -152,22 +154,27 @@ function Notices({ state, steam, recheck }: { state: PopupState; steam: SteamSta
           </span>
         </div>
       )}
-      {mismatch && (
-        <div class="notice warn">
-          <IconAlert size={16} />
-          <span class="notice-body">
-            {L.accountMismatch}
-            {/* The site's Steam login, with the Steam account now in the browser: it
-                signs in to (or creates) that account's OpnSkin account. */}
-            <button class="mini" onClick={() => openTab(`${OPNSKIN_BASE_URL}/api/auth/steam?redirect=${encodeURIComponent('/extension/connected')}`)}>
-              {L.switchAccount}
-            </button>
-          </span>
-        </div>
-      )}
+      {mismatch && <SwitchAccount />}
       {out.map((text) => (
         <div class="notice warn"><IconAlert size={16} /><span>{text}</span></div>
       ))}
+    </div>
+  );
+}
+
+/** The browser is on another Steam account than OpnSkin: signs in to (or creates) that one's. */
+function SwitchAccount() {
+  const { step, signIn, sendCode, back } = useSignIn();
+  const waiting = step === 'busy' || step === 'window';
+  return (
+    <div class="notice warn">
+      <IconAlert size={16} />
+      <span class="notice-body">
+        <span>{step === 'twofa' ? L.codeSub : step === 'window' ? L.waitingLogin : step === 'banned' ? L.loginBanned : step === 'failed' ? L.loginFailed : L.accountMismatch}</span>
+        {step === 'twofa' ? <LoginCode send={sendCode} onBack={back} /> : (
+          <button class="mini" onClick={signIn} disabled={waiting}>{waiting ? <Spinner /> : L.switchAccount}</button>
+        )}
+      </span>
     </div>
   );
 }

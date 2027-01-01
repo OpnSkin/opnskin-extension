@@ -28,11 +28,14 @@ const ADJUST = [
 
 export function Sell({
   onBack,
+  onConnect,
   onListed,
   preselect,
   initialGame = 'cs2',
 }: {
   onBack: () => void;
+  /** Opens the settings, where the other sites are connected. */
+  onConnect: () => void;
   onListed: () => void;
   /** One item id (from the wallet's inventory), or ids with a price (from Opportunities). */
   preselect?: string | Record<string, string> | null;
@@ -317,6 +320,8 @@ export function Sell({
         invalid={invalid}
         chips={chips}
         live={{ value: live, set: setLive }}
+        onReprice={(next) => setPrices((prev) => new Map([...prev, ...Object.entries(next).map(([id, eur]) => [id, eur.toFixed(2)] as const)]))}
+        onConnect={onConnect}
         onListed={(created, ids, note) => {
           setPrices(new Map());
           setListed(new Set([...listed, ...ids]));

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "What the OpnSkin extension sends to opnskin.com",
-    "version": "3.2.11",
+    "version": "3.2.12",
     "license": {
       "name": "GPL-3.0-only",
       "url": "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -85,6 +85,35 @@
                 "type": "string"
               },
               "description": "Item names"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extension/market-prices": {
+      "get": {
+        "tags": [
+          "Prices (no account)"
+        ],
+        "summary": "Cheapest listing of CS2 items on CSFloat, DMarket, Skins.com and White.Market",
+        "description": "Asked when the sell sheet opens and another site is connected, for the selected items. Only their names are sent, without your account. Your API keys are not used.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "n",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Item names, 100 at most"
             }
           }
         ],
@@ -1818,6 +1847,63 @@
           },
           "401": {
             "description": "Not signed in to OpnSkin"
+          }
+        }
+      }
+    },
+    "/api/auth/steam": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Sign in with Steam",
+        "description": "Only when you click to sign in. Starts Steam's own OpenID login, as on opnskin.com: Steam tells OpnSkin which SteamID you are. No password, cookie or token is sent.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "redirect",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To Steam's login page"
+          }
+        }
+      }
+    },
+    "/api/auth/2fa/verify": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your two-factor code, if your OpnSkin account asks for one",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The six digits you typed"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in"
+          },
+          "401": {
+            "description": "Wrong or expired code"
           }
         }
       }

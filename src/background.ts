@@ -1,3 +1,4 @@
+import { LOGIN_WINDOW_KEY, loginResultOf } from './steam/opnskin-login';
 import { errorMessage } from './utils/errors';
 import { SITE_TAB_PATTERNS } from './config';
 import { openMarketSales } from './markets/open-sales';
@@ -137,25 +138,28 @@ chrome.permissions.onAdded.addListener((p) => {
   }
 });
 
-/**
- * Sign-in started from the panel: the Steam login lands on
- * /extension/connected. Close that tab and tell the panel to reload its state,
- * so the user never has to leave the panel to be signed in.
- */
-const CONNECTED_PATH = '/extension/connected';
-chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (info.status !== 'complete' || !tab.url) return;
-  let url: URL;
-  try {
-    url = new URL(tab.url);
-  } catch {
-    return;
-  }
-  if (url.origin !== OPNSKIN_BASE_URL || url.pathname !== CONNECTED_PATH) return;
-  chrome.tabs.remove(tabId).catch(() => {});
+/** After a sign-in: trades to watch, the trade link, then the panel reloads its state. */
+function onSignedIn(): void {
   pollActions();
   // Right after sign-in, so a first listing does not stop at "add your trade link".
   syncTradeUrl(true).finally(() => chrome.runtime.sendMessage({ type: 'SP_AUTH_CHANGED' }).catch(() => {}));
+}
+
+/**
+ * The small Steam window of a sign-in from the panel (steam/opnskin-login.ts)
+ * reaching opnskin.com: closed as soon as the address is known, before the page
+ * shows, and the panel is told how it ended. On any other tab only
+ * /extension/connected is closed: a login error on the site stays readable.
+ */
+chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+  if (!info.url) return;
+  const result = loginResultOf(info.url);
+  if (!result) return;
+  const { [LOGIN_WINDOW_KEY]: ours } = await chrome.storage.session.get(LOGIN_WINDOW_KEY);
+  if (tab.windowId !== ours && new URL(info.url).pathname === '/login') return;
+  if (result === 'ok') onSignedIn();
+  await chrome.runtime.sendMessage({ type: 'SP_LOGIN_RESULT', result }).catch(() => {});
+  chrome.tabs.remove(tabId).catch(() => {});
 });
 
 /**
@@ -338,6 +342,10 @@ chrome.runtime.onMessage.addListener(
         .then(([autoLogin, steamOk]) => safeSendResponse(sendResponse, { autoLogin, steamOk, version: chrome.runtime.getManifest().version }))
         .catch(() => safeSendResponse(sendResponse, { autoLogin: false, steamOk: false }));
       return true;
+    }
+    if (siteType === 'SP_SIGNED_IN') {
+      onSignedIn();
+      return false;
     }
     if (siteType === 'SITE_OPEN_AUTOLOGIN') {
       chrome.windows

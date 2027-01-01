@@ -192,7 +192,7 @@ export function App() {
           />
         </>
       )}
-      {view === 'sell' && <Sell onBack={home} onListed={() => load(true)} preselect={preselect} initialGame={sellGame} />}
+      {view === 'sell' && <Sell onBack={home} onConnect={() => setView('settings')} onListed={() => load(true)} preselect={preselect} initialGame={sellGame} />}
       {view === 'picks' && (
         <Picks
           onBack={home}

@@ -25,6 +25,7 @@ import { browserSteamId } from '../core/value-recorder';
 import { CROSS_TEXT, notifyEvent, notifyLang } from '../core/notify';
 import type { MarketApi } from './adapter';
 import { MarketError } from './http';
+import type { PriceMode } from './market-prices';
 import { MARKET_LABEL, MARKETS, type Market, takesGame } from './keys';
 import { rememberItems, rememberSales } from './market-memory';
 import { connectedApis } from './registry';
@@ -152,8 +153,8 @@ export async function crossList(
   items: Array<NewListing & { itemId: string }>,
   markets: Market[],
   markup: number | Partial<Record<Market, number>> = 0,
-  /** An exact price (USD cents) for a single item, instead of the markup. */
-  exactCents?: number,
+  /** Exact prices (USD cents) instead of the markup: one for every item, or by asset id. */
+  exactCents?: number | Record<string, number>,
 ): Promise<CrossResult[]> {
   const steamId = await browserSteamId();
   const apis = await connectedApis();
@@ -166,7 +167,7 @@ export async function crossList(
     for (const it of items) {
       const markupPct = Math.max(0, typeof markup === 'number' ? markup : markup[market] ?? 0);
       const floor = await floorCents(it.price);
-      const cents = exactCents ?? (await priceFor(it.price, markupPct));
+      const cents = (typeof exactCents === 'object' ? exactCents[it.itemId] : exactCents) ?? (await priceFor(it.price, markupPct));
       const rec: CrossRecord = records[it.itemId] ?? { steamId, name: it.itemName, image: it.itemImage ?? null };
       try {
         if (!takesGame(market, it.game)) throw new MarketError(`${market} does not take ${it.game} items`, 400, 'UNSUPPORTED_GAME');
@@ -350,6 +351,8 @@ export interface CrossPrefs {
   markets: Market[];
   /** Markup over the OpnSkin price, per site (never negative). */
   markups: Partial<Record<Market, number>>;
+  /** How prices there are chosen. Unset: the last markups decide. */
+  mode?: PriceMode;
   /**
    * Off by default: when on, listings the extension made are raised to the
    * OpnSkin price (plus their markup) whenever they end up under it.
@@ -360,7 +363,7 @@ export interface CrossPrefs {
 export async function getCrossPrefs(): Promise<CrossPrefs> {
   const p = (await chrome.storage.local.get(PREFS_KEY))[PREFS_KEY] as (CrossPrefs & { markupPct?: number }) | undefined;
   const old = p?.markupPct ?? 0;
-  return { markets: p?.markets ?? [], markups: p?.markups ?? { csfloat: old, dmarket: old }, autoRaise: !!p?.autoRaise };
+  return { markets: p?.markets ?? [], markups: p?.markups ?? { csfloat: old, dmarket: old }, mode: p?.mode, autoRaise: !!p?.autoRaise };
 }
 
 /** Partial update: what is not given is kept. */
